@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.pyo
+
+.venv/
+venv/
+env/
+
+MUJOCO_LOG.TXT
+*.log
+
+# Root-level experiment dumps.
+/*.csv
+/walk_test_*.png
+/climb_box_*.png
+
+# Training and runtime outputs.
+go2_rl_gym/logs/
+unitree_rl_mjlab/logs/
+go2_data/.cache/
+runs/
+outputs/
+diagnostics/
+
+# Local editor settings.
+.vscode/
+.idea/
+.agents/
