@@ -506,13 +506,29 @@ def sync_viewer(viewer):
         viewer.sync()
 
 
-def increase_arena_friction(model, friction_coef=3.0):
+def set_arena_sliding_friction(model, friction_coef=3.0):
+    """Set sliding friction on the floor, fixed platforms, and movable blocks."""
+    if friction_coef < 0.0:
+        raise ValueError("Friction must be non-negative.")
+    changed = 0
     for i in range(model.ngeom):
         body_name = model.body(model.geom_bodyid[i]).name or ""
-        if model.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE:
+        if (
+            model.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE
+            or body_name.startswith(("plane", "block"))
+        ):
             model.geom_friction[i, 0] = friction_coef
-        elif body_name.startswith(("plane", "block")):
-            model.geom_friction[i, 0] = friction_coef
+            changed += 1
+    return changed
+
+
+def set_global_sliding_friction(model, friction_coef=3.0):
+    """Match H=1 by setting sliding friction on every collision-enabled geom."""
+    if friction_coef < 0.0:
+        raise ValueError("Friction must be non-negative.")
+    collision_mask = (model.geom_contype != 0) | (model.geom_conaffinity != 0)
+    model.geom_friction[collision_mask, 0] = friction_coef
+    return int(np.count_nonzero(collision_mask))
 
 
 def set_free_body_pose(model, data, body_name, pos, yaw_rad=0.0):
@@ -945,6 +961,15 @@ def print_status(data, prefix=""):
 def build_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument("--friction", type=float, default=3.0)
+    parser.add_argument(
+        "--friction-scope",
+        choices=["arena", "global"],
+        default="arena",
+        help=(
+            "Apply sliding friction to arena surfaces only (the tuned sequence "
+            "baseline) or to every collision-enabled geom (matching H=1)."
+        ),
+    )
     parser.add_argument("--no-viewer", action="store_true")
     parser.add_argument("--ang-vel-frame", choices=["raw", "local"], default="raw")
     parser.add_argument(
@@ -988,8 +1013,21 @@ def main():
     print(f"Loading arena: {arena_xml}")
     model = mujoco.MjModel.from_xml_path(arena_xml)
     data = mujoco.MjData(model)
-    increase_arena_friction(model, friction_coef=runtime_args.friction)
-    print(f"Floor and arena friction set to {runtime_args.friction}")
+    if runtime_args.friction_scope == "global":
+        friction_geom_count = set_global_sliding_friction(
+            model,
+            friction_coef=runtime_args.friction,
+        )
+    else:
+        friction_geom_count = set_arena_sliding_friction(
+            model,
+            friction_coef=runtime_args.friction,
+        )
+    print(
+        f"Sliding friction set to {runtime_args.friction} with "
+        f"scope={runtime_args.friction_scope} on "
+        f"{friction_geom_count} collision-enabled geoms"
+    )
 
     data.qpos[0:3] = [0.0, runtime_args.start_y, 0.42]
     data.qpos[3:7] = yaw_quat(np.pi / 2.0)
@@ -1503,6 +1541,13 @@ def run_sequence(controller, model, data, viewer, cfg):
             print("\n" + "=" * 60)
             print("PHASE 5C: align yaw -90 deg on the returned lane")
             print("=" * 60)
+            current_yaw = get_yaw_from_quat(data.qpos[3:7])
+            align_yaw_err = normalize_angle(block1_yaw - current_yaw)
+            align_turn_direction = float(np.sign(align_yaw_err))
+            print(
+                f"  shortest yaw correction: err={np.degrees(align_yaw_err):.1f} deg, "
+                f"direction={'counter-clockwise' if align_turn_direction > 0.0 else 'clockwise'}"
+            )
             aligned_to_block1, last_turn_cmd = turn_with_gait(
                 controller,
                 model,
@@ -1513,7 +1558,7 @@ def run_sequence(controller, model, data, viewer, cfg):
                 turn_speed=cfg.plane1_return_align_speed,
                 tolerance_deg=cfg.turn_tolerance,
                 timeout_s=cfg.plane1_return_align_timeout,
-                preferred_turn_direction=turn_direction,
+                preferred_turn_direction=align_turn_direction,
             )
             if not aligned_to_block1:
                 print("  Did not align yaw -90 on the returned lane before block1 approach.")

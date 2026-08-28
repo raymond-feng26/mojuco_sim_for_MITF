@@ -1040,3 +1040,503 @@ scripted path, but it is still extremely parameter-sensitive:
 Practical next step if continuing training: do not keep doing hand-only
 parameter tuning. Add sequence-specific curriculum or distillation/behavior
 preservation, then evaluate perturbation sweeps before claiming robustness.
+
+## H=1 Physics Validation Complete (2026-07-15)
+
+The final H=1 MuJoCo experiment is documented in
+`H1_PHYSICS_VALIDATION.md`. Tables, Wilson confidence intervals, plots, data
+provenance, and retained-file rules are all recorded there. The reproducible
+analysis entry point is `diagnostics/analyze_h1_experiments.py`.
+
+### Final runner, scene, and policy
+
+- Runner: `h1_physics_runner.py`
+- XML: `go2_rl_gym/resources/robots/go2/h1_step_bridge.xml`
+- Policy: `go2_moe_cts_v3.3_185k_0.6828_robotlab.pt`
+- Goal: climb the movable 9cm block, then reach the 18cm fixed platform.
+- Nominal block: `0.8m x 0.8m x 0.09m`, mass `m0=5kg`.
+- Nominal physics: global sliding friction `0.8`, block center y `-0.40`.
+- Every final batch used `N=30`, base seed `0`, and `--no-viewer`.
+- Do not use `block-y=-0.50` for nominal tests. It creates a 10cm gap and
+  previously contaminated the friction sweep.
+- The runner's CLI default friction is still `3.0`; final experiment commands
+  explicitly pass `--friction 0.8`. Continue using an explicit value.
+
+Artifact hashes for the completed H=1 run:
+
+```text
+h1_physics_runner.py:
+  E7B4437EEB92F7FCB3105537104D74C3710CA0B0280786A42C58AA818731DFEA
+h1_step_bridge.xml:
+  06EEA27D05B53345358A1C826805212429E1C504C6B8F36B7F165023C6ECD8E2
+go2_moe_cts_v3.3_185k_0.6828_robotlab.pt:
+  1DB9AD031971605260E94697B7E286C9C9E1991513B9AB19D67711450F6E2B96
+```
+
+The trials were run locally from Windows PowerShell under
+`C:\Washu25-26\summer_mujoco_sim` on 2026-07-15. All retained data used one
+unchanged Python/MuJoCo/controller/policy environment. Exact Python, MuJoCo,
+NumPy, and PyTorch versions were not captured at run time. Treat this as an H=1
+provenance limitation and capture a version snapshot before H=6.
+
+### Final outcome semantics
+
+Keep physical goal success and continuation-ready success separate.
+
+- Physical platform success requires a 0.35s platform hold, base height at
+  least 0.40m, base edge margin at least 0.12m, roll/pitch within 30 deg, and
+  all four legs registering platform contact during the hold window.
+- Continuation-ready success additionally requires final yaw error within
+  20 deg and a stable block (translation <=5cm, tilt <=10 deg).
+- `foot_entered_gap` is an independent event flag, not an automatic failure.
+  A trial that recovers and satisfies every final condition remains successful.
+- Primary failure mode should describe the failed terminal/dynamics condition.
+  For example, the one non-usable 10cm placement trial is `bad_final_yaw` and
+  also has `foot_entered_gap=True`.
+
+`--balanced-approach-yaw` generates matched `+theta/-theta` pairs and requires
+an even trial count. Use the balanced CSVs, not the earlier independently
+sampled approach-yaw pilots.
+
+### Final retained dataset
+
+There are 19 retained CSV files / 570 trials:
+
+- 6 `h1_friction_*_flush.csv` files;
+- 3 mass files: `h1_mass_nominal05.csv`, `h1_mass_nominal.csv`, and
+  `h1_mass_nominal15.csv`;
+- 4 `h1_placement_xy_*.csv` files;
+- 4 `h1_block_yaw_*.csv` files; and
+- 2 `h1_approach_yaw_*_balanced.csv` files.
+
+Obsolete gap-contaminated friction files, unbalanced approach-yaw pilots,
+`h1_sanity.csv`, and the early `h1_xy_5cm.csv` were deleted. Do not restore or
+mix those results into final tables.
+
+Run the final audit/plot generator with a Python environment that provides
+Pillow:
+
+```bash
+python diagnostics/analyze_h1_experiments.py
+```
+
+It validates 19 datasets and 570 rows, recomputes canonical failure modes from
+raw flags, writes `diagnostics/h1_summary.json`, and regenerates publication
+SVG/PNG figures under `diagnostics/h1_figures/`. It does not modify raw CSVs.
+
+### H=1 result summary
+
+- Friction `U(0.15,0.25)`: physical and continuation-ready success both
+  `18/30 = 60%`; all 12 failures were `robot_fell`.
+- All five friction bands from `U(0.35,0.45)` through `U(1.15,1.25)` were
+  `30/30` for both metrics.
+- Mass bands near `0.5m0`, `1.0m0`, and `1.5m0` were all `30/30`.
+- Constrained XY placement amplitudes 2cm, 5cm, and 8cm were all `30/30`.
+  The 10cm condition was physical `30/30`, continuation-ready `29/30`, with
+  three gap-contact events; two of the three recovered successfully.
+- Block-yaw noise at `+/-5`, `+/-10`, `+/-15`, and `+/-20 deg` was all
+  `30/30`. Qualitative fixed `+/-45 deg` checks also climbed but had larger yaw
+  errors; those checks are not part of the statistical dataset.
+- Balanced approach-yaw `+/-5 deg` was `30/30` for both metrics.
+- Balanced approach-yaw `+/-10 deg` was physical `30/30` but
+  continuation-ready `23/30`. All seven failures were negative-yaw
+  `bad_final_yaw` cases. Positive was `15/15`; negative was `8/15`.
+- The observed negative approach-yaw transition lay between `-6.37 deg`
+  (pass) and `-7.29 deg` (fail).
+
+Scientific interpretation:
+
+1. The low-friction failures demonstrate that geometric feasibility does not
+   imply physical executability.
+2. Approach-yaw failures demonstrate policy fragility: the robot physically
+   reaches the waypoint but leaves a terminal state unsuitable for the next
+   action.
+3. Mass and block-yaw perturbations had no detected effect in the tested H=1
+   ranges; do not enlarge ranges merely to manufacture failures.
+4. Gap contact must be reported separately from task failure because recovery
+   is possible.
+
+### Stop before H=6 statistical runs
+
+H=1 data collection is complete. Do not add more H=1 sweeps unless the paper
+authors change the protocol. Before running the Figure 5/H=6 sequence, agree
+with the authors on trial count, selected perturbations, sequence-level success,
+first-causal-failure labeling, per-use teleport noise, and the environment
+snapshot to archive.
+
+## H=1 Redesigned Hard-Platform Experiment (2026-08-13)
+
+This section supersedes the older 18cm H=1 result summary above. The H=1 study
+was redesigned after mentor feedback to include higher platforms, matched
+no-block controls, smaller and lighter blocks, the original noise variables,
+and clear failure cases. Data collection is complete with 3,981 retained
+trials.
+
+Use the final report as the entry point for the experiment design, metrics,
+tables, interpretation, exclusions, and data provenance:
+
+```text
+outputs/h1_experiment_report_2026-08-10/H1_Movable_Bridge_Experiment_Report_Simplified.docx
+```
+
+Current headline result: for the hardest 30cm platform, matched final-stable
+success was `2/30` without a block and `27/30` with a `0.6m x 0.6m`, `5kg`,
+15cm-high movable block. The selected platform heights are 27cm, 29cm, and
+30cm; the block top is half the platform height.
+
+Important interpretation boundaries:
+
+- The primary final metric is `F` (continuation success plus final block shift
+  `<=5cm` and final block tilt `<=10deg`). The old `U` metric is not used for
+  final conclusions.
+- The 2,520-trial, 84-configuration main sweep stores exact `P` and reconstructed
+  `C`, but not final block tilt, so exact `F` cannot be recovered for that sweep.
+- All 90 `friction_020` trials are excluded from physical claims. At least one
+  replay showed severe numerical contact instability, while the original batch
+  lacks enough diagnostics to classify every trial reliably. Retain this group
+  only as a simulator stress test.
+- The 21 contact-audit trials are selected diagnostics, not a population success
+  rate. Interrupted `.partial` files are not retained results.
+- No further H=1 sweeps are currently required. Use
+  `h1_replay_campaign_trial.py` for viewer replays of recorded trials.
+
+## H=5 15cm / 0.4m Nominal Sequence Complete (2026-08-19)
+
+The reviewer-facing capacity-one H=5 sequence now completes once end-to-end
+with 15cm graph-unit height and 0.4m movable-block footprints. This is the
+active 0.4m demo; the previously successful 0.6m files remain separate and
+must not be overwritten.
+
+Active artifacts:
+
+- Sequence: `sequence_h5_reviewer_single_carry_04m.py`
+- Scene: `go2_rl_gym/resources/robots/go2/arena_h5_reviewer_15cm_04m.xml`
+- Launcher: `run_h5_reviewer_04m.ps1`
+- Policy: `go2_moe_cts_v3.3_185k_0.6828_robotlab.pt`
+- Pre-optimization successful snapshot:
+  `archive/2026-08-19-04m-success/`
+- Phase-4/Phase-9 optimization checkpoint:
+  `archive/2026-08-19-04m-phase4-phase9-success/`
+
+Run from the repository root:
+
+```powershell
+.\run_h5_reviewer_04m.ps1
+.\run_h5_reviewer_04m.ps1 --no-viewer
+```
+
+### Frozen nominal geometry and physics
+
+- Graph unit: `0.15m`; the fixed levels remain 0.30, 0.45, 0.60, and
+  0.75m above the ground where required by the graph.
+- `block1` and `block2`: `0.4m x 0.4m x 0.15m`, mass `5kg`.
+- `block3`: `0.4m x 0.4m x 0.30m`, mass `10kg`.
+- All six bridge seams are geometrically flush in the 0.4m XML.
+- Policy angular-velocity observation frame: `raw`.
+- Current tuned demo physics: sliding friction `3.0`, scope `arena`.
+  This is not the H=1 global-friction protocol and must not be described as
+  the same physics condition.
+
+### Key 0.4m route tuning
+
+- The first blue bridge approach waypoint is `(0.90, -1.50)`. The extra 20cm
+  straight run-up changes the edge-contact gait phase and makes Phase 4 much
+  cleaner without changing block or platform geometry.
+- The first orange bridge uses a ground run-up at `(-1.22, -2.00)`. The robot
+  aligns east on the ground and does not turn on the 0.4m free body.
+- Phase 9 uses a constant body command `[1.0, 0.0, 0.0]`. The former dynamic
+  centerline correction caused large yaw/lateral excursions on the narrow blue
+  block; the fixed command crossed it more cleanly.
+- The final orange bridge retains the tested west run-up near
+  `(-1.65, 1.15)` and crosses continuously at 0.9m/s.
+- The plane3 approach lane is `(1.30, 0.45)`, which leaves enough clearance
+  for the final block3 placement after the plane3 turn.
+- Keep the small Phase-5 return-yaw alignment and transition. Removing it made
+  the later orange/blue bridge contact phase fail even though the deletion
+  looked locally redundant.
+
+### Verified nominal run
+
+The final headless regression returned exit code 0 and printed:
+
+```text
+SEQUENCE COMPLETE
+final t=67.59s, pos=(3.18, 2.14, 1.05), rpy=(0.3, 0.7, 61.6) deg
+verified placements: 5/5
+verified carry occupancy: 0/1 (capacity-one invariant satisfied)
+```
+
+Selected block-motion snapshots from that deterministic run:
+
+- Phase 4, blue block2: XY shift `0.002m`.
+- Phase 8, orange block1: XY shift `0.005m`.
+- Phase 9, blue block2 reuse: XY shift `0.006m`.
+- Phase 17, orange block1 reuse: XY shift `0.026m`.
+
+This is one tuned nominal execution, not a success-rate or robustness result.
+Do not report `1/1` as evidence of reliable H=5 execution. The current phase
+gates and console audits are sufficient for the video/demo, but a statistical
+sweep first requires structured per-trial output and a frozen success protocol.
+
+### Reproducibility snapshot
+
+```text
+Python: 3.13.0
+MuJoCo: 3.9.0
+NumPy: 2.4.5
+PyTorch: 2.12.1+cpu
+
+sequence_h5_reviewer_single_carry_04m.py:
+  1B181E8C5197277BD72ED2A97823E92B798B59E52E75ABFD37F563A433AD17DB
+arena_h5_reviewer_15cm_04m.xml:
+  E0886645CB4429B4AFF1EA7DD199DDF4D8B806A0687DF8ED349C3F65AB71428A
+run_h5_reviewer_04m.ps1:
+  A27E3466AC28B93ACEC9CE19BD258936390418726CB4F65F3054F771C22BABEA
+go2_moe_cts_v3.3_185k_0.6828_robotlab.pt:
+  1DB9AD031971605260E94697B7E286C9C9E1991513B9AB19D67711450F6E2B96
+```
+
+### Before a 15/30cm parameter sweep
+
+1. Freeze the active files and define sequence success before collecting data:
+   `SEQUENCE COMPLETE`, all five task placements, no fall/timeout, capacity
+   never above one, and final plane4 arrival. Record per-use block shift/tilt
+   as secondary diagnostics unless the authors explicitly add them to the
+   pass/fail definition.
+2. Add one CSV/JSON row per trial with the seed, actual perturbations, first
+   causal failure phase, final robot pose, and per-use block shift/tilt. Do not
+   infer a sweep from console text alone.
+3. Run a small cold-start determinism check, then use `N=30` paired seeds for
+   each randomized condition. Keep tuning seeds separate from locked evaluation
+   seeds.
+4. Keep height fixed at 15/30cm and sweep one family at a time first: placement
+   XY/yaw noise, approach yaw, and friction. Treat 0.4m versus 0.6m footprint as
+   a separate geometry factor. Mass is lower priority because H=1 showed little
+   sensitivity in the tested range.
+5. After the one-factor sweeps, select only a nominal/mild/hard combined set;
+   do not launch a full factorial across five placements. Apply independent
+   per-placement perturbations and report the first failed bridge/action.
+
+### One-placement / one-variable attribution protocol (2026-08-24)
+
+The active next experiment is no longer the earlier compound-placement sweep.
+Each noisy condition changes exactly one counted placement and exactly one
+placement variable; the other four counted placements use the original nominal
+`place_free_body(..., pos, ...)` path bit-for-bit.
+
+Active artifacts:
+
+- Runner: `h5_placement_attribution_04m.py`
+- Tests: `tests/test_h5_placement_attribution_04m.py`
+- Launcher: `run_h5_placement_attribution_04m.ps1`
+- Default output: `diagnostics/h5_placement_attribution_04m_2026-08-24/`
+
+The 13 noisy cells are:
+
+- Placements 1--4: lateral `U(-2cm,+2cm)`, downstream gap `U(0,2cm)`,
+  or block yaw `U(-5deg,+5deg)`, one variable at a time.
+- Placement 5: lateral `U(-2cm,+2cm)` only. Its 0.4m block exactly fills a
+  two-sided 0.4m gap, so nonzero longitudinal gap or yaw is not geometrically
+  admissible without opening one seam or penetrating the other platform.
+- No robot-motion, Z, mass, or friction noise is active in this attribution
+  experiment. The tuned nominal friction remains `3.0`, scope `arena`.
+
+For a fixed trial index, the same normalized draw for a given variable is
+reused across placement cells. This makes placement sensitivity comparisons
+paired. A yaw-only draw still requires a deterministic upstream center shift
+based on the rotated square half-extent to prevent initial platform
+penetration; that shift is logged separately and is not a second sampled
+variable.
+
+The formal default schedule is 5 nominal gate runs plus `13 x 30` noisy runs,
+395 total. It completed on 2026-08-24. The launcher defaults to this
+`attribution_mild` schedule and does not expose the old compound suites.
+
+A 14-trial wiring smoke (one nominal plus one trial per noisy cell) completed:
+
+- nominal passed;
+- all 13 active perturbations were reached and executed;
+- 12 noisy trajectories timed out after exposure and one (`P4 yaw`) completed;
+- there were no unexpected exceptions, placement rejections, or initial
+  platform penetrations;
+- all 57 inactive placement events were exactly nominal.
+
+This smoke is only an injection/provenance check. Its seed-0 draws were about
+`+0.55cm` lateral, `+0.54cm` gap, and `-4.59deg` yaw, not the full endpoints of
+the allowed ranges. Do not report `1/13`, the single P4-yaw pass, or the phase
+counts as success rates. The many failures are plausible for the 0.4m route and
+must be retained rather than tuned away, but formal sensitivity comparisons
+still require the planned repetitions.
+
+The runner distinguishes pre-exposure failure, placement rejection, and
+post-exposure failure. Its resume ledger writes placement/audit details first
+and the trial row last as the commit marker; orphaned uncommitted details are
+removed on resume, and every committed trial must have exactly five placement
+rows.
+
+The earlier compound pilot remains frozen at
+`diagnostics/h5_placement_sweep_04m_2026-08-24/` with 48 trials (5 nominal,
+30 placement-2cm, and 13 placement-5cm). Its manifest records runner SHA-256
+`DF301621930FEBCCAE2F254C362F712B852F4BCE8D97F64D6CD9A1183F8BD812`,
+which is not the current source hash. Do not edit that manifest or combine its
+rows with the attribution campaign; `PAUSED_README.md` marks the directory as
+immutable.
+
+Current attribution artifact hashes:
+
+```text
+h5_placement_attribution_04m.py:
+  DFF0B995FC6C145584897EF3B07E5C0C910BCD9181738BF0062BA9FF0EFA0D8C
+tests/test_h5_placement_attribution_04m.py:
+  2726A999034656C6BFE01CE344C01C6EE14078D4B16A4758D7DA7C0C8638E107
+run_h5_placement_attribution_04m.ps1:
+  12D1790775DEC9A8E539D4B45DBA6CE24AB69EBAC6FE925BD9B964C3EFE17AB1
+```
+
+Fifteen combined compound/attribution unit tests pass. A final current-runner
+nominal execution and immediate `--resume` check both exited zero; the resume
+run added no duplicate trial.
+
+### Formal one-factor attribution result (completed 2026-08-24)
+
+The locked formal output is
+`diagnostics/h5_placement_attribution_04m_2026-08-24/`. Its protocol is
+`H5_04m_single_placement_single_variable_attribution_v1`, protocol hash
+`406052247383EE1C8E910CE590A7CD84BA60340737A3428037E777735555C170`.
+
+Integrity checks passed:
+
+- 395 unique trials, 1,975 placement-ledger rows, 1,494 motion-audit rows,
+  and 395 nonempty per-trial logs;
+- every trial has exactly placement indices `{1,2,3,4,5}`;
+- all 390 noisy trials reached and executed their designated perturbation;
+- zero pre-exposure failures, active-placement rejections, substantive initial
+  penetrations, or unexpected exceptions;
+- the five nominal trials were bit-identical in simulation time and final
+  state and all completed;
+- the frozen sequence, arena, policy, and runner hashes in the manifest match
+  the current files; and
+- the combined compound/attribution test suite still passes 15/15 after the
+  campaign.
+
+The formal end-to-end sequence-success results are:
+
+| Active perturbation | Success | Wilson 95% CI |
+|---|---:|---:|
+| nominal | 5/5 (100.0%) | [56.6%, 100.0%] |
+| P1 lateral `+/-2cm` | 0/30 | [0.0%, 11.4%] |
+| P1 gap `0--2cm` | 0/30 | [0.0%, 11.4%] |
+| P1 yaw `+/-5deg` | 0/30 | [0.0%, 11.4%] |
+| P2 lateral `+/-2cm` | 1/30 (3.3%) | [0.6%, 16.7%] |
+| P2 gap `0--2cm` | 1/30 (3.3%) | [0.6%, 16.7%] |
+| P2 yaw `+/-5deg` | 0/30 | [0.0%, 11.4%] |
+| P3 lateral `+/-2cm` | 0/30 | [0.0%, 11.4%] |
+| P3 gap `0--2cm` | 0/30 | [0.0%, 11.4%] |
+| P3 yaw `+/-5deg` | 0/30 | [0.0%, 11.4%] |
+| P4 lateral `+/-2cm` | 5/30 (16.7%) | [7.3%, 33.6%] |
+| P4 gap `0--2cm` | 3/30 (10.0%) | [3.5%, 25.6%] |
+| P4 yaw `+/-5deg` | 6/30 (20.0%) | [9.5%, 37.3%] |
+| P5 lateral `+/-2cm` | 14/30 (46.7%) | [30.2%, 63.9%] |
+
+The pooled noisy count is 30/390 only as bookkeeping. Do not report it as one
+success probability: the 13 cells intervene at different placements and use
+different variables, and earlier perturbations have a longer downstream
+horizon over which to change the gait/contact state.
+
+As a secondary diagnostic, the script gate immediately downstream of the
+active bridge was reached in the following numbers of trials (this does not
+replace the end-to-end success definition):
+
+| Placement | lateral | gap | yaw |
+|---|---:|---:|---:|
+| P1 | 28/30 | 20/30 | 27/30 |
+| P2 | 26/30 | 23/30 | 23/30 |
+| P3 | 10/30 | 0/30 | 6/30 |
+| P4 | 26/30 | 20/30 | 26/30 |
+| P5 | 14/30 | not admissible | not admissible |
+
+This distinction is essential. For example, all P1 cells have 0/30 final
+sequence success even though most trajectories crossed the perturbed first
+bridge. By contrast, all 30 P3-gap trials first failed locally in Phase 9, and
+all 16 P5-lateral failures occurred locally in Phase 21.
+
+The common-random-number pairing was exact for all 90 eligible
+`(variable, trial)` groups. Actual sampled ranges were lateral
+`[-1.7998,+1.8240]cm`, gap `[0.000624,1.974554]cm`, and yaw
+`[-4.5903,+4.7624]deg`. Outcomes did not show a smooth magnitude threshold:
+
+- for the same 30 lateral draws, P4 and P5 both succeeded on five, only P5
+  succeeded on nine, and both failed on 16; no draw succeeded only at P4;
+- P4 gap successes occurred at `0.5736`, `1.0126`, and `1.4348cm`, while the
+  approximately `6.24um` minimum gap failed at every eligible placement; and
+- P4 yaw succeeded at values ranging from `-4.5903deg` to `+2.6571deg` while
+  many smaller-magnitude draws failed.
+
+Therefore this campaign supports severe, placement-specific end-to-end
+brittleness and a narrow contact/gait-phase basin. It does **not** identify a
+simple universal displacement, gap, or yaw tolerance. Yaw results include the
+deterministic upstream center shift required to avoid rotated-box penetration,
+so they are yaw-plus-required-clearance effects rather than fixed-center yaw.
+
+Safety diagnostics retained as failures rather than discarded data:
+
+- 22 trajectories, after the active perturbation had executed, reached a
+  later nominal P3 placement with the robot still overlapping its target
+  footprint (21 rejected before appearance; one appeared, contacted the robot,
+  and was immediately rolled back);
+- seven P1 trials could not park source block1 in Phase 5 because it was still
+  touching the robot; and
+- seven of 395 trials emitted a MuJoCo huge-control warning while the robot was
+  already capsized or actively overturning. All seven ledgers remained finite
+  and are classified as post-exposure failures, not initialization failures.
+
+The earlier 48-trial compound pilot remains unchanged and must not be merged
+with these formal results.
+
+## Final Viewer Replay and GitHub Publication Snapshot (2026-08-28)
+
+The exact formal-trial viewer replay path is now:
+
+- `h5_replay_attribution_trial_04m.py`
+- `run_h5_replay_04m.ps1`
+- `H5_04M_VIEWER_REPLAY_COMMANDS.md`
+
+The replay tool reads the frozen `campaign_manifest.json`, `trials.csv`, and
+`placements.csv`, verifies the sequence/arena/policy/runner hashes, rebuilds
+the exact sampled placement to `1e-12`, and checks that the replayed success
+state and first failure phase match the formal ledger. It does not write to the
+formal result directory. The Windows launcher intentionally uses the working
+Python 3.13 installation under `%LOCALAPPDATA%`; the repository `.venv` does
+not contain the required PyTorch installation.
+
+Representative checked replays include:
+
+- nominal trial 0: full 5/5 success;
+- `p3_gap_02cm`, trial 4: local Phase 9 failure with a 1.0227 cm gap;
+- `p2_yaw_05deg`, trial 14: P2/P3/P4 pass, placement 5/5 occurs, and the
+  trajectory later fails at the final Phase 21 bridge; and
+- `p1_lateral_02cm`, trial 5: the perturbed P1 bridge passes and the trajectory
+  does not fail until Phase 19.
+
+The project publication repository is **not** any of the three upstream nested
+repositories in the working tree. The dedicated publication checkout is:
+
+```text
+C:\Washu25-26\summer_mujoco_sim_publish
+https://github.com/raymond-feng26/mojuco_sim_for_MITF.git
+```
+
+The GitHub repository name intentionally retains its existing `mojuco` spelling.
+Its previous and only publication commit before this update was `e14a6ea`
+(`Initial Go2 MuJoCo simulation demo`, 2026-07-07). The top-level working tree
+and the nested `go2_rl_gym` and `unitree_rl_mjlab` repositories still point to
+third-party upstream remotes and must never be used as the publication push
+target.
+
+The 2026-08-28 publication update is a curated reproducibility snapshot. It
+includes the final 0.4 m single-carry sequence and arena, the H=1 validation
+documents, the H=5 report, the one-placement/one-variable runner and tests,
+the exact viewer replay tools, and the compact formal CSV/JSON result ledger.
+It does not include the stopped 48-trial compound pilot, temporary tuning
+scripts, cache files, or the 395 verbose per-trial console logs. The formal
+manifest and final CSV files remain sufficient for the exact viewer replay.

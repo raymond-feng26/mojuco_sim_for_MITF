@@ -1,144 +1,201 @@
-# MuJoCo Go2 Reconfiguration Demo
+# Unitree Go2 Five-Placement MuJoCo Experiment
 
-This repository contains a MuJoCo simulation demo for a Unitree Go2 quadruped
-executing a scripted reconfiguration path with movable blocks. The main demo is
-`sequence.py`: it teleports blocks into the robot path and drives a learned
-velocity-tracking policy through a multi-platform route.
+This repository contains the MuJoCo execution code and experiment artifacts for
+a Unitree Go2 quadruped completing a five-placement reconfiguration sequence.
+Three movable blocks are reused to connect otherwise disconnected platform
+levels.
 
-The current working demo policy is:
+The current final demonstration uses:
 
-```text
-go2_rl_gym/deploy/pre_train/go2/go2_moe_cts_v3.3_185k_0.6828_robotlab.pt
-```
+- a 15 cm graph-height unit;
+- two `0.4 m x 0.4 m x 0.15 m`, 5 kg stepping blocks;
+- one `0.4 m x 0.4 m x 0.30 m`, 10 kg double-height block;
+- the RobotLab Go2 TorchScript policy;
+- five counted task placements, labeled P1 through P5; and
+- a capacity-one logical carry state.
 
-## What The Demo Shows
+Pickup and placement are represented by instantaneous free-body relocation
+during a viewer pause. The robot walks to the source and destination, but this
+demo does not model grasping, payload inertia, or physical manipulation.
 
-The robot:
+## The Five Counted Placements
 
-1. Climbs onto a teleported block.
-2. Crosses several platforms and block/platform transitions.
-3. Descends back to the ground.
-4. Turns, climbs back through another branch of the arena.
-5. Finishes by climbing onto `plane4`.
+| Label | Block and destination | Immediate goal |
+|---|---|---|
+| P1 | Blue 15 cm block placed between the ground and plane1 | Reach plane1 |
+| P2 | Orange 15 cm block placed between the ground and plane2 | Reach plane2 |
+| P3 | Blue block reused on plane2 before plane5 | Reach plane5 |
+| P4 | Orange block reused between the ground and plane1 | Reach plane1 from the opposite side |
+| P5 | Magenta 30 cm block placed between plane3 and plane4 | Reach plane4 |
 
-This is a qualitative simulation demo. The current policy is highly sensitive
-to friction, contact phase, teleport height, yaw tolerance, and trigger
-positions. Do not treat one successful run as evidence of robust real-world
-locomotion.
+P1--P5 are five task placements, not five different blocks. Temporary visible
+storage and pickup events are not counted as task placements.
 
 ## Requirements
 
-Use Python with these core packages available:
-
-```bash
-pip install mujoco numpy torch
-```
-
-The code has been developed and tested on Windows from the repository root.
-GPU is not required for running the MuJoCo policy demo, only for training.
-
-## Run The Main Simulation
-
-From the repository root:
-
-```bash
-python sequence.py --policy go2_moe_cts_v3.3_185k_0.6828_robotlab.pt --sequence-profile robotlab
-```
-
-By default, this opens the MuJoCo viewer. Watch the viewer window while the
-terminal prints phase-by-phase progress. At the end, the viewer is left open
-with physics paused at the final state.
-
-Useful options:
-
-```bash
-# Run without a viewer, useful for quick pass/fail checks.
-python sequence.py --policy go2_moe_cts_v3.3_185k_0.6828_robotlab.pt --sequence-profile robotlab --no-viewer
-
-# Explicitly set arena friction. The tuned demo uses the default 3.0.
-python sequence.py --policy go2_moe_cts_v3.3_185k_0.6828_robotlab.pt --sequence-profile robotlab --friction 3.0
-
-# Start from a different y coordinate.
-python sequence.py --policy go2_moe_cts_v3.3_185k_0.6828_robotlab.pt --sequence-profile robotlab --start-y -2.8
-```
-
-`--sequence-profile auto` also selects the RobotLab profile when the policy name
-contains `robotlab` or `v3.3`, but using `--sequence-profile robotlab` is clearer
-for demos.
-
-## Expected Output
-
-A successful run prints phases through:
+The MuJoCo execution path requires Python and these packages:
 
 ```text
-PHASE 21: climb forward onto plane4
-PHASE 21B: settle deeper onto plane4
+mujoco
+numpy
+torch
+```
+
+The checked Windows launchers use:
+
+```text
+%LOCALAPPDATA%\Programs\Python\Python313\python.exe
+```
+
+The repository `.venv` is not the validated runtime and may not contain
+PyTorch.
+
+## Run the Nominal 0.4 m Sequence
+
+From the repository root in PowerShell:
+
+```powershell
+.\run_h5_reviewer_04m.ps1
+```
+
+The platform-independent equivalent is:
+
+```bash
+python sequence_h5_reviewer_single_carry_04m.py
+```
+
+A successful run reaches Phase 21 and prints:
+
+```text
 SEQUENCE COMPLETE
+verified placements: 5/5
+carry occupancy: EMPTY (0/1)
 ```
 
-If the run fails, the terminal usually tells which phase timed out or where the
-robot fell. The most fragile parts are:
+The nominal sequence uses the tuned demo setting `friction=3.0` with
+`friction-scope=arena`. It is not a replication of the H=1 global-friction
+protocol.
 
-- Phase 7: turning on block1 before climbing plane2.
-- Phase 18: moving to the plane3 lane while keeping yaw close enough to 0 deg.
-- Phase 21: climbing plane4 without drifting off the side.
+## Placement-Error Attribution Experiment
 
-## Important Files
+The completed experiment changes exactly one variable at exactly one counted
+placement. Every other placement follows the frozen nominal code path.
+
+| Condition family | Range | Placements | Trials per cell |
+|---|---:|---|---:|
+| Lateral position | `U(-2 cm, +2 cm)` | P1--P5 | 30 |
+| Gap before the next platform | `U(0, 2 cm)` | P1--P4 | 30 |
+| Block yaw | `U(-5 deg, +5 deg)` | P1--P4 | 30 |
+| Exact nominal control | no placement error | all exact | 5 total |
+
+P5 uses lateral error only. Its 0.4 m block exactly fills a two-sided 0.4 m
+gap, so a forward gap or nonzero yaw is not a valid non-penetrating placement.
+The full campaign contains 395 trials.
+
+### Full-sequence results
+
+| Tested placement | Lateral | Gap | Yaw |
+|---|---:|---:|---:|
+| P1 | 0/30 | 0/30 | 0/30 |
+| P2 | 1/30 | 1/30 | 0/30 |
+| P3 | 0/30 | 0/30 | 0/30 |
+| P4 | 5/30 | 3/30 | 6/30 |
+| P5 | 14/30 | not admissible | not admissible |
+
+The exact nominal sequence passed 5/5 trials.
+
+### Local bridge results
+
+The local bridge gate records whether the robot reached the fixed platform
+immediately after the tested placement. It is a phase-completion diagnostic,
+not a separate hold-time or final-stability test.
+
+| Tested placement | Lateral | Gap | Yaw |
+|---|---:|---:|---:|
+| P1 | 28/30 | 20/30 | 27/30 |
+| P2 | 26/30 | 23/30 | 23/30 |
+| P3 | 10/30 | 0/30 | 6/30 |
+| P4 | 26/30 | 20/30 | 26/30 |
+| P5 | 14/30 | not admissible | not admissible |
+
+This distinction is important. A placement can pass its local bridge and still
+change the later robot pose, heading, or gait/contact state enough to cause a
+downstream failure. The results do not define one universal tolerance for
+lateral error, gap, or yaw.
+
+Run the frozen campaign runner only when a new output directory is intended:
+
+```powershell
+.\run_h5_placement_attribution_04m.ps1 --dry-run
+```
+
+The formal result files are under:
 
 ```text
-sequence.py
+diagnostics/h5_placement_attribution_04m_2026-08-24/
 ```
 
-Main scripted demo. It handles block teleports, phase transitions, velocity
-commands, and MuJoCo viewer startup.
+## Replay Formal Trials in the Viewer
 
-```text
-go2_rl_gym/Go2RLController.py
+The replay tool reads the formal manifest and CSV files, verifies the frozen
+sequence, arena, policy, runner hashes, reconstructs the exact placement, and
+writes nothing to the formal result directory.
+
+Nominal success:
+
+```powershell
+.\run_h5_replay_04m.ps1 --condition-id nominal --trial-index 0
 ```
 
-Standalone TorchScript policy controller for MuJoCo. It builds the 45D
-observation, runs policy inference, and applies PD control.
+P3 gap failure:
 
-```text
-go2_rl_gym/resources/robots/go2/arena.xml
+```powershell
+.\run_h5_replay_04m.ps1 --condition-id p3_gap_02cm --trial-index 4 --show-contacts
 ```
 
-MuJoCo arena used by `sequence.py`.
+P2 yaw passes its local bridge and fails at the final bridge:
 
-```text
-go2_rl_gym/deploy/pre_train/go2/
+```powershell
+.\run_h5_replay_04m.ps1 --condition-id p2_yaw_05deg --trial-index 14
 ```
 
-Policy checkpoints used by deployment scripts.
+See `H5_04M_VIEWER_REPLAY_COMMANDS.md` for more representative success and
+failure cases.
 
-```text
-AGENTS.md
-```
+## Main Files
 
-Detailed project notes, tuning history, failure modes, retraining attempts, and
-current RobotLab policy caveats.
+| File | Purpose |
+|---|---|
+| `sequence_h5_reviewer_single_carry_04m.py` | Frozen nominal five-placement sequence |
+| `go2_rl_gym/resources/robots/go2/arena_h5_reviewer_15cm_04m.xml` | Final 0.4 m arena |
+| `go2_rl_gym/Go2RLController.py` | TorchScript policy and PD controller |
+| `h5_placement_attribution_04m.py` | One-placement, one-variable experiment runner |
+| `h5_replay_attribution_trial_04m.py` | Exact formal-trial viewer replay |
+| `H5_04m_Placement_Noise_Experiment_Report_Simplified.docx` | Plain-English experiment report |
+| `H1_Movable_Bridge_Experiment_Report_Simplified.docx` | H=1 experiment report |
+| `H1_PHYSICS_VALIDATION.md` | H=1 physical validation and limits |
+| `AGENTS.md` | Detailed development log and experiment decisions |
 
-## Notes For Tuning
+The older `sequence.py` and 0.6 m files are retained as historical baselines.
 
-The current RobotLab demo path is very brittle. In particular:
+## Interpretation Limits
 
-- Early fragile teleports intentionally do not use the visual drop extra:
-  `initial_block2_visual_drop_extra_z = 0.0`,
-  `block1_plane1_visual_drop_extra_z = 0.0`, and
-  `block2_plane2_visual_drop_extra_z = 0.0`.
-- Later teleports use a small visual drop effect:
-  `teleport_visual_drop_extra_z = 0.08`.
-- Phase 18 yaw tolerance is intentionally loose at `6 deg`; a tighter value can
-  make the robot stop on plane1 and timeout.
-- Phase 21 uses a dynamic centerline/yaw command to keep the robot near
-  `x = 3.10` while climbing plane4.
+- The successful nominal trajectory is a tuned qualitative execution, not a
+  reliability estimate by itself.
+- The 13 noisy cells are separate interventions and must not be pooled into one
+  universal placement-noise success probability.
+- H=1 independently supports a local 15 cm to 30 cm transition with a 0.6 m,
+  5 kg block. It does not establish the reliability of this full 0.4 m H=5
+  route.
+- The carry state is symbolic. The robot does not physically grasp or bear the
+  mass of a carried block.
+- This work evaluates the locomotion execution of a specified placement
+  sequence. It does not, by itself, prove that the five actions were generated
+  online by a planner.
 
-See `AGENTS.md` for the current full parameter notes before changing these
-values.
+## Third-Party Components
 
-## Training
-
-Training is not required to run the demo. The IsaacGym training stack is under
-`go2_rl_gym/`, but it requires a CUDA-capable NVIDIA GPU and a compatible legacy
-IsaacGym/PyTorch environment. See `AGENTS.md` for the retraining attempt log and
-environment notes.
+The repository includes code and assets derived from the upstream Go2 RL,
+Unitree, MuJoCo Menagerie, and RobotLab projects. Their original licenses and
+notices are retained in the corresponding directories. Model checkpoints may
+have separate upstream terms; review those terms before redistribution.

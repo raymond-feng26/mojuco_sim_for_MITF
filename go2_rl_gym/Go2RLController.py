@@ -106,6 +106,7 @@ class Go2RLController:
         self._step_counter = 0
         self._current_action = np.zeros(self.num_actions, dtype=np.float32)
         self._target_dof_pos = self.default_angles.copy()
+        self._current_cmd = np.array([0.0, 0.0, 0.0], dtype=np.float32)
         if hasattr(self.policy, "reset"):
             self.policy.reset()
 

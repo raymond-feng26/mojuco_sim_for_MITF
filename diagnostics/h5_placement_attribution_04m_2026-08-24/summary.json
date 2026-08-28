@@ -1,0 +1,294 @@
+{
+  "completed_utc": "2026-08-24T19:02:40.832523+00:00",
+  "conditions": [
+    {
+      "condition_id": "nominal",
+      "successes": 5,
+      "trials": 5,
+      "success_rate": 1.0,
+      "wilson_95_low": 0.5655175352168251,
+      "wilson_95_high": 1.0,
+      "perturbation_attempted_trials": 0,
+      "perturbation_executed_trials": 0,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": null,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.0,
+      "first_failure_phases": {}
+    },
+    {
+      "condition_id": "p1_lateral_02cm",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "19: climb forward onto plane3": 1,
+        "4: keep walking straight onto plane1": 2,
+        "5B: diagonal return to the block2-to-plane1 lane": 1,
+        "5D: carry orange block1 down to its first bridge location": 14,
+        "8: cross orange block1 continuously onto plane2": 6,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 3,
+        "9: cross blue block2 with a continuous straight gait": 3
+      }
+    },
+    {
+      "condition_id": "p1_gap_02cm",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "3: climb straight onto teleported block2": 4,
+        "4: keep walking straight onto plane1": 6,
+        "5: pick up visible-source block1, then place it at task pose 2/5": 4,
+        "5B: diagonal return to the block2-to-plane1 lane": 2,
+        "5D: carry orange block1 down to its first bridge location": 4,
+        "8: cross orange block1 continuously onto plane2": 4,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 1,
+        "9: cross blue block2 with a continuous straight gait": 5
+      }
+    },
+    {
+      "condition_id": "p1_yaw_05deg",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "4: keep walking straight onto plane1": 3,
+        "5: pick up visible-source block1, then place it at task pose 2/5": 3,
+        "5B: diagonal return to the block2-to-plane1 lane": 1,
+        "5D: carry orange block1 down to its first bridge location": 4,
+        "5E: move beside the visible blue bridge, then pick blue block2 up": 1,
+        "8: cross orange block1 continuously onto plane2": 7,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 3,
+        "9: cross blue block2 with a continuous straight gait": 8
+      }
+    },
+    {
+      "condition_id": "p2_lateral_02cm",
+      "successes": 1,
+      "trials": 30,
+      "success_rate": 0.03333333333333333,
+      "wilson_95_low": 0.005908590381612455,
+      "wilson_95_high": 0.16670390991409173,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.03333333333333333,
+      "post_exposure_wilson_95_low": 0.005908590381612455,
+      "post_exposure_wilson_95_high": 0.16670390991409173,
+      "first_failure_phases": {
+        "18: move to the plane1 lane for plane3": 1,
+        "8: cross orange block1 continuously onto plane2": 4,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 1,
+        "9: cross blue block2 with a continuous straight gait": 22,
+        "9B: move beside magenta block3, then pick it up": 1
+      }
+    },
+    {
+      "condition_id": "p2_gap_02cm",
+      "successes": 1,
+      "trials": 30,
+      "success_rate": 0.03333333333333333,
+      "wilson_95_low": 0.005908590381612455,
+      "wilson_95_high": 0.16670390991409173,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.03333333333333333,
+      "post_exposure_wilson_95_low": 0.005908590381612455,
+      "post_exposure_wilson_95_high": 0.16670390991409173,
+      "first_failure_phases": {
+        "17: climb forward from ground block1 onto plane1": 1,
+        "8: cross orange block1 continuously onto plane2": 7,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 8,
+        "9: cross blue block2 with a continuous straight gait": 13
+      }
+    },
+    {
+      "condition_id": "p2_yaw_05deg",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "20: left turn 90 deg on plane3": 1,
+        "21: climb forward onto plane4": 1,
+        "8: cross orange block1 continuously onto plane2": 7,
+        "8A: clear orange block1 without changing the gait command": 1,
+        "8B: place blue block2 nearby on plane2 at bridge 3/5": 6,
+        "9: cross blue block2 with a continuous straight gait": 12,
+        "9B: move beside magenta block3, then pick it up": 2
+      }
+    },
+    {
+      "condition_id": "p3_lateral_02cm",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "15: walk straight east onto ground block1": 1,
+        "17: climb forward from ground block1 onto plane1": 4,
+        "20: left turn 90 deg on plane3": 1,
+        "21: climb forward onto plane4": 3,
+        "9: cross blue block2 with a continuous straight gait": 20,
+        "9B: move beside magenta block3, then pick it up": 1
+      }
+    },
+    {
+      "condition_id": "p3_gap_02cm",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "9: cross blue block2 with a continuous straight gait": 30
+      }
+    },
+    {
+      "condition_id": "p3_yaw_05deg",
+      "successes": 0,
+      "trials": 30,
+      "success_rate": 0.0,
+      "wilson_95_low": 0.0,
+      "wilson_95_high": 0.11351339317396876,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.0,
+      "post_exposure_wilson_95_low": 0.0,
+      "post_exposure_wilson_95_high": 0.11351339317396876,
+      "first_failure_phases": {
+        "15: walk straight east onto ground block1": 2,
+        "19: climb forward onto plane3": 1,
+        "9: cross blue block2 with a continuous straight gait": 24,
+        "9B: move beside magenta block3, then pick it up": 3
+      }
+    },
+    {
+      "condition_id": "p4_lateral_02cm",
+      "successes": 5,
+      "trials": 30,
+      "success_rate": 0.16666666666666666,
+      "wilson_95_low": 0.0733654237184855,
+      "wilson_95_high": 0.3356435050641603,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.16666666666666666,
+      "post_exposure_wilson_95_low": 0.0733654237184855,
+      "post_exposure_wilson_95_high": 0.3356435050641603,
+      "first_failure_phases": {
+        "15: walk straight east onto ground block1": 2,
+        "17: climb forward from ground block1 onto plane1": 2,
+        "18B: continue the straight run-up while carrying block3": 1,
+        "19: climb forward onto plane3": 4,
+        "20: left turn 90 deg on plane3": 5,
+        "21: climb forward onto plane4": 11
+      }
+    },
+    {
+      "condition_id": "p4_gap_02cm",
+      "successes": 3,
+      "trials": 30,
+      "success_rate": 0.1,
+      "wilson_95_low": 0.03459988874733419,
+      "wilson_95_high": 0.25621082579184085,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.1,
+      "post_exposure_wilson_95_low": 0.03459988874733419,
+      "post_exposure_wilson_95_high": 0.25621082579184085,
+      "first_failure_phases": {
+        "17: climb forward from ground block1 onto plane1": 10,
+        "19: climb forward onto plane3": 1,
+        "20: left turn 90 deg on plane3": 5,
+        "21: climb forward onto plane4": 11
+      }
+    },
+    {
+      "condition_id": "p4_yaw_05deg",
+      "successes": 6,
+      "trials": 30,
+      "success_rate": 0.2,
+      "wilson_95_low": 0.0950510717728987,
+      "wilson_95_high": 0.3730569641314825,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.2,
+      "post_exposure_wilson_95_low": 0.0950510717728987,
+      "post_exposure_wilson_95_high": 0.3730569641314825,
+      "first_failure_phases": {
+        "17: climb forward from ground block1 onto plane1": 4,
+        "18: move to the plane1 lane for plane3": 2,
+        "19: climb forward onto plane3": 5,
+        "20: left turn 90 deg on plane3": 2,
+        "21: climb forward onto plane4": 11
+      }
+    },
+    {
+      "condition_id": "p5_lateral_02cm",
+      "successes": 14,
+      "trials": 30,
+      "success_rate": 0.4666666666666667,
+      "wilson_95_low": 0.30232388907699753,
+      "wilson_95_high": 0.638577003801267,
+      "perturbation_attempted_trials": 30,
+      "perturbation_executed_trials": 30,
+      "pre_exposure_failures": 0,
+      "post_exposure_success_rate": 0.4666666666666667,
+      "post_exposure_wilson_95_low": 0.30232388907699753,
+      "post_exposure_wilson_95_high": 0.638577003801267,
+      "first_failure_phases": {
+        "21: climb forward onto plane4": 16
+      }
+    }
+  ]
+}

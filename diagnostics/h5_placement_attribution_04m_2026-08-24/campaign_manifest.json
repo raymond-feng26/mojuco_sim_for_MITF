@@ -1,0 +1,328 @@
+{
+  "protocol": "H5_04m_single_placement_single_variable_attribution_v1",
+  "created_utc": "2026-08-24T17:56:19.209442+00:00",
+  "suite": "attribution_mild",
+  "base_seed": 0,
+  "expected_trials": 395,
+  "conditions": [
+    {
+      "identifier": "nominal",
+      "family": "nominal",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 5,
+      "active_placement": null,
+      "active_variable": "none",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p1_lateral_02cm",
+      "family": "attribution_lateral",
+      "lateral_amplitude_m": 0.02,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 1,
+      "active_variable": "lateral",
+      "lateral_amplitude_cm": 2.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p1_gap_02cm",
+      "family": "attribution_gap",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.02,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 1,
+      "active_variable": "gap",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 2.0
+    },
+    {
+      "identifier": "p1_yaw_05deg",
+      "family": "attribution_yaw",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 5.0,
+      "trials": 30,
+      "active_placement": 1,
+      "active_variable": "yaw",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p2_lateral_02cm",
+      "family": "attribution_lateral",
+      "lateral_amplitude_m": 0.02,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 2,
+      "active_variable": "lateral",
+      "lateral_amplitude_cm": 2.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p2_gap_02cm",
+      "family": "attribution_gap",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.02,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 2,
+      "active_variable": "gap",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 2.0
+    },
+    {
+      "identifier": "p2_yaw_05deg",
+      "family": "attribution_yaw",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 5.0,
+      "trials": 30,
+      "active_placement": 2,
+      "active_variable": "yaw",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p3_lateral_02cm",
+      "family": "attribution_lateral",
+      "lateral_amplitude_m": 0.02,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 3,
+      "active_variable": "lateral",
+      "lateral_amplitude_cm": 2.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p3_gap_02cm",
+      "family": "attribution_gap",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.02,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 3,
+      "active_variable": "gap",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 2.0
+    },
+    {
+      "identifier": "p3_yaw_05deg",
+      "family": "attribution_yaw",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 5.0,
+      "trials": 30,
+      "active_placement": 3,
+      "active_variable": "yaw",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p4_lateral_02cm",
+      "family": "attribution_lateral",
+      "lateral_amplitude_m": 0.02,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 4,
+      "active_variable": "lateral",
+      "lateral_amplitude_cm": 2.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p4_gap_02cm",
+      "family": "attribution_gap",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.02,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 4,
+      "active_variable": "gap",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 2.0
+    },
+    {
+      "identifier": "p4_yaw_05deg",
+      "family": "attribution_yaw",
+      "lateral_amplitude_m": 0.0,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 5.0,
+      "trials": 30,
+      "active_placement": 4,
+      "active_variable": "yaw",
+      "lateral_amplitude_cm": 0.0,
+      "gap_amplitude_cm": 0.0
+    },
+    {
+      "identifier": "p5_lateral_02cm",
+      "family": "attribution_lateral",
+      "lateral_amplitude_m": 0.02,
+      "gap_amplitude_m": 0.0,
+      "yaw_amplitude_deg": 0.0,
+      "trials": 30,
+      "active_placement": 5,
+      "active_variable": "lateral",
+      "lateral_amplitude_cm": 2.0,
+      "gap_amplitude_cm": 0.0
+    }
+  ],
+  "placement_specs": [
+    {
+      "index": 1,
+      "body_name": "block2",
+      "travel_axis": 1,
+      "lateral_axis": 0,
+      "nominal_pos": [
+        0.9,
+        -0.4,
+        0.075
+      ],
+      "downstream_seam_m": -0.19999999999999996,
+      "downstream_bodies": [
+        "plane1"
+      ],
+      "allow_gap": true,
+      "allow_yaw": true
+    },
+    {
+      "index": 2,
+      "body_name": "block1",
+      "travel_axis": 0,
+      "lateral_axis": 1,
+      "nominal_pos": [
+        0.9,
+        -2.0,
+        0.075
+      ],
+      "downstream_seam_m": 1.0999999999999999,
+      "downstream_bodies": [
+        "plane2"
+      ],
+      "allow_gap": true,
+      "allow_yaw": true
+    },
+    {
+      "index": 3,
+      "body_name": "block2",
+      "travel_axis": 0,
+      "lateral_axis": 1,
+      "nominal_pos": [
+        2.0,
+        -2.0,
+        0.375
+      ],
+      "downstream_seam_m": 2.2,
+      "downstream_bodies": [
+        "plane5"
+      ],
+      "allow_gap": true,
+      "allow_yaw": true
+    },
+    {
+      "index": 4,
+      "body_name": "block1",
+      "travel_axis": 0,
+      "lateral_axis": 1,
+      "nominal_pos": [
+        0.1,
+        1.1,
+        0.075
+      ],
+      "downstream_seam_m": 0.2999999999999998,
+      "downstream_bodies": [
+        "plane1"
+      ],
+      "allow_gap": true,
+      "allow_yaw": true
+    },
+    {
+      "index": 5,
+      "body_name": "block3",
+      "travel_axis": 1,
+      "lateral_axis": 0,
+      "nominal_pos": [
+        3.1,
+        1.2,
+        0.44999999999999996
+      ],
+      "downstream_seam_m": 1.4,
+      "downstream_bodies": [
+        "plane3",
+        "plane4"
+      ],
+      "allow_gap": false,
+      "allow_yaw": false
+    }
+  ],
+  "randomization": {
+    "rng": "numpy.random.PCG64(base_seed + trial_index)",
+    "draw_order": "placement 1..5; lateral U(-1,1), gap U(0,1), yaw U(-1,1)",
+    "paired_across_amplitudes": true,
+    "attribution_mode": {
+      "one_active_placement_per_condition": true,
+      "one_active_variable_per_condition": true,
+      "same_variable_and_trial_share_normalized_draw_across_placements": true,
+      "inactive_placements": "bit-exact frozen nominal passthrough"
+    },
+    "placements_1_to_4": {
+      "lateral": "U(-A,A)",
+      "gap": "U(0,A)",
+      "yaw": "U(-B,B)",
+      "rotated_extent_adjustment": true
+    },
+    "placement_5": {
+      "lateral": "U(-A,A)",
+      "gap": 0.0,
+      "yaw_deg": 0.0,
+      "reason": "0.4m block exactly fills a 0.4m two-sided gap"
+    },
+    "all_five_draws_presampled_before_trial": true,
+    "robot_motion_noise": false,
+    "z_noise": false,
+    "mass_noise": false,
+    "friction_noise": false
+  },
+  "fixed_runtime": {
+    "friction": 3.0,
+    "friction_scope": "arena",
+    "policy": "go2_moe_cts_v3.3_185k_0.6828_robotlab.pt",
+    "ang_vel_frame": "raw",
+    "sequence_profile": "robotlab",
+    "start_y": -2.8
+  },
+  "success_rule": "sequence script returns true, reaches SEQUENCE COMPLETE, completes placements 5/5, carry empty, and reaches final plane4",
+  "artifacts": {
+    "nominal_sequence": {
+      "path": "sequence_h5_reviewer_single_carry_04m.py",
+      "sha256": "1B181E8C5197277BD72ED2A97823E92B798B59E52E75ABFD37F563A433AD17DB"
+    },
+    "arena_xml": {
+      "path": "go2_rl_gym\\resources\\robots\\go2\\arena_h5_reviewer_15cm_04m.xml",
+      "sha256": "E0886645CB4429B4AFF1EA7DD199DDF4D8B806A0687DF8ED349C3F65AB71428A"
+    },
+    "policy": {
+      "path": "C:\\Washu25-26\\summer_mujoco_sim\\go2_rl_gym\\deploy\\pre_train\\go2\\go2_moe_cts_v3.3_185k_0.6828_robotlab.pt",
+      "sha256": "1DB9AD031971605260E94697B7E286C9C9E1991513B9AB19D67711450F6E2B96"
+    },
+    "runner": {
+      "path": "h5_placement_attribution_04m.py",
+      "sha256": "DFF0B995FC6C145584897EF3B07E5C0C910BCD9181738BF0062BA9FF0EFA0D8C"
+    }
+  },
+  "environment": {
+    "python": "3.13.0",
+    "mujoco": "3.9.0",
+    "numpy": "2.4.5",
+    "torch": "2.12.1+cpu",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "protocol_hash": "406052247383EE1C8E910CE590A7CD84BA60340737A3428037E777735555C170"
+}

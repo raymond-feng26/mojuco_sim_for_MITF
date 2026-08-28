@@ -20,7 +20,17 @@ unitree_rl_mjlab/logs/
 go2_data/.cache/
 runs/
 outputs/
-diagnostics/
+
+# Keep generated diagnostics out of Git except for the compact frozen H=5
+# attribution ledger required by the exact viewer replay tool.
+/diagnostics/*
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/
+/diagnostics/h5_placement_attribution_04m_2026-08-24/*
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/campaign_manifest.json
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/trials.csv
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/placements.csv
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/audits.csv
+!/diagnostics/h5_placement_attribution_04m_2026-08-24/summary.json
 
 # Local editor settings.
 .vscode/
