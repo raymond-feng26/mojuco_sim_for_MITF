@@ -1,0 +1,11 @@
+{
+  "numpy": "2.2.6",
+  "mujoco": "3.12.0",
+  "scipy": "1.15.2",
+  "casadi": "3.7.2",
+  "pin": "4.1.0",
+  "imageio": "2.37.0",
+  "imageio-ffmpeg": "0.6.0",
+  "pinocchio": "4.1.0",
+  "python": "3.10.21"
+}

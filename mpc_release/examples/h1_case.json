@@ -1,0 +1,25 @@
+{
+  "case_id": "mass_50g_001",
+  "condition": "mass_50g",
+  "group": "legacy",
+  "sample_origin": "Paired mass extension of existing 100 g sample",
+  "seed": 917260000,
+  "old": {
+    "friction": 0.7973304430516766,
+    "block_friction": 0.7973304430516766,
+    "block_mass": 0.04623769670970776,
+    "block_side_m": 0.8,
+    "block_x": -0.019262303288244086,
+    "block_y": -0.4370158515089298,
+    "block_yaw_deg": 2.9944876301913617,
+    "start_x": 0.0,
+    "start_y": -2.4,
+    "robot_yaw_deg": 87.22100834107766,
+    "placement_dx": -0.019262303288244086,
+    "placement_gap": 0.01666607384004826,
+    "approach_yaw_offset_deg": -2.7789916589223322
+  },
+  "source_case_id": "mass_0p1kg_001",
+  "pair_index": 1,
+  "target_mass_kg": 0.05
+}

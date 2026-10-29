@@ -7,6 +7,13 @@ reconfiguration sequence (H=5)** driven by a pretrained RobotLab locomotion poli
 
 Developed by **Raymond Feng** as part of robotics research at **WashU**.
 
+## Frozen MPC controller (September 2026)
+
+The H=1 and H=5 MPC implementation used for the September experiments is now
+available. See [MPC setup and execution](mpc_release/README.md) for dependencies,
+commands, source hashes, and upstream attribution. The policy-based studies
+described below remain historical results.
+
 ## My contributions
 
 - **Simulation integration:** connected a pretrained locomotion policy to

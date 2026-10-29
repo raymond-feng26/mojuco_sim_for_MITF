@@ -36,3 +36,12 @@ outputs/
 .vscode/
 .idea/
 .agents/
+
+# Frozen MPC runtime and local output
+.mpc_env/
+/mpc_runs/
+!/diagnostics/mpc_h5_light_2026-09-11/
+/diagnostics/mpc_h5_light_2026-09-11/*
+!/diagnostics/mpc_h5_light_2026-09-11/candidate_release/
+/diagnostics/mpc_h5_light_2026-09-11/candidate_release/*
+!/diagnostics/mpc_h5_light_2026-09-11/candidate_release/nominal_settings.json

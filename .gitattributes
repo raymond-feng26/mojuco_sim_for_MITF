@@ -1,0 +1,7 @@
+# Preserve byte-identical frozen experiment sources and models.
+experiments/mpc_h1_retest/** -text
+experiments/mpc_h5_sampling/** -text
+experiments/go2_convex_mpc_upstream/** -text
+go2_rl_gym/resources/robots/go2/** -text
+diagnostics/mpc_h5_light_2026-09-11/candidate_release/nominal_settings.json -text
+tmp/audit_full_source_route.py -text
