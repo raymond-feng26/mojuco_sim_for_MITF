@@ -1,9 +1,51 @@
-# Unitree Go2 Five-Placement MuJoCo Experiment
+# Unitree Go2: Movable-Block Traversal in MuJoCo
 
-This repository contains the MuJoCo execution code and experiment artifacts for
-a Unitree Go2 quadruped completing a five-placement reconfiguration sequence.
-Three movable blocks are reused to connect otherwise disconnected platform
-levels.
+Simulation and evaluation code for a Unitree Go2 quadruped using movable
+stepping blocks to connect otherwise disconnected platform levels. The repository
+covers a **single-block validation study (H=1)** and a **five-placement
+reconfiguration sequence (H=5)** driven by a pretrained RobotLab locomotion policy.
+
+Developed by **Raymond Feng** as part of robotics research at **WashU**.
+
+## My contributions
+
+- **Simulation integration:** connected a pretrained locomotion policy to
+  MuJoCo execution, including observation handling, robot control, and task scenes.
+- **Sequence execution:** built the five-placement orchestration with block reuse,
+  a capacity-one logical carry state, and phase-by-phase completion checks.
+- **Evaluation and replay:** built randomized experiment runners, failure
+  diagnostics, and tools to reconstruct recorded trials from frozen manifests
+  and verify replay outcomes.
+
+The locomotion policy and robot assets come from upstream projects; the focus
+here is execution integration and experimental evaluation.
+
+## Results at a glance
+
+| Study | Scope | Selected finding |
+|---|---|---|
+| **H=1: single-block validation** | **3,981 retained trials** across the study | On the hardest **30 cm** platform, matched final-stable success was **2/30 (6.7%) without a block** and **27/30 (90.0%) with a block**. |
+| **H=5: placement-error attribution** | A separate **395-trial** campaign | The exact nominal sequence passed **5/5** trials; perturbing one placement exposed downstream failures even when the local bridge was crossed. |
+
+The H=1 comparison uses a `0.6 m x 0.6 m`, 5 kg, 15 cm-high block.
+Final-stable success requires continuation success plus final block shift
+`<=5 cm` and tilt `<=10 deg`. This is a matched-condition result, not a
+success rate over all 3,981 trials. See the
+[final H=1 report](H1_Movable_Bridge_Experiment_Report_Simplified.docx) for metric
+definitions, exclusions, and data provenance. The H=5 campaign uses different
+geometry and is reported separately below.
+
+## Start here
+
+- **Run a demonstration:** [nominal five-placement sequence](#run-the-nominal-04-m-sequence).
+- **Inspect the evidence:** [H=1 final report](H1_Movable_Bridge_Experiment_Report_Simplified.docx)
+  and [H=5 placement-noise report](H5_04m_Placement_Noise_Experiment_Report_Simplified.docx).
+- **Reproduce a recorded outcome:** [viewer replay instructions](#replay-formal-trials-in-the-viewer)
+  and [representative replay commands](H5_04M_VIEWER_REPLAY_COMMANDS.md).
+
+## Five-placement demonstration
+
+Three movable blocks are reused across five counted task placements.
 
 The current final demonstration uses:
 
