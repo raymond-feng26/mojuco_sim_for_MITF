@@ -1,33 +1,48 @@
 # Unitree Go2: Movable-Block Traversal in MuJoCo
 
 Simulation and evaluation code for a Unitree Go2 quadruped using movable
-stepping blocks to connect otherwise disconnected platform levels. The repository
-covers a **single-block validation study (H=1)** and a **five-placement
-reconfiguration sequence (H=5)** driven by a pretrained RobotLab locomotion policy.
+stepping blocks to connect otherwise disconnected platform levels. The current
+release provides frozen MPC execution interfaces for single-placement (H=1)
+and five-placement (H=5) tasks, alongside earlier policy-based experiments.
+**H denotes counted task placements, not the MPC prediction horizon.**
 
 Developed by **Raymond Feng** as part of robotics research at **WashU**.
 
-## Frozen MPC controller (September 2026)
+## Current release: MPC execution
 
-The H=1 and H=5 MPC implementation used for the September experiments is now
-available. See [MPC setup and execution](mpc_release/README.md) for dependencies,
-commands, source hashes, and upstream attribution. The policy-based studies
-described below remain historical results.
+The September 2026 implementation adapts the open-source
+[go2-convex-mpc](https://github.com/elijah-waichong-chan/go2-convex-mpc)
+controller for movable-block traversal. The upstream controller provides
+convex contact-force optimization and the underlying locomotion control stack;
+its source and MIT license are preserved.
 
-## My contributions
+### My contributions
 
-- **Simulation integration:** connected a pretrained locomotion policy to
-  MuJoCo execution, including observation handling, robot control, and task scenes.
-- **Sequence execution:** built the five-placement orchestration with block reuse,
-  a capacity-one logical carry state, and phase-by-phase completion checks.
-- **Evaluation and replay:** built randomized experiment runners, failure
-  diagnostics, and tools to reconstruct recorded trials from frozen manifests
-  and verify replay outcomes.
+- **Terrain adaptation:** adjusted foothold targets, swing trajectories, and
+  body references using known simulation geometry.
+- **Contact-aware execution:** added contact-gated support transitions,
+  touchdown retargeting, and current-step actuator torque constraints in
+  selected contact phases.
+- **Task execution and evaluation:** integrated H=1 and H=5 execution,
+  abstract block transfers, physical-parameter perturbations, failure
+  diagnostics, and solver/contact/trajectory logging.
+- **Reproducibility:** published frozen controller interfaces, example inputs,
+  dependency hashes, and source verification; retained the earlier RL
+  experiment reports and replay tools.
 
-The locomotion policy and robot assets come from upstream projects; the focus
-here is execution integration and experimental evaluation.
+## Start here
 
-## Results at a glance
+- **Run the MPC release:** [environment, source verification, and H=1/H=5 examples](mpc_release/README.md).
+- **Inspect the historical RL evidence:** [H=1 report](H1_Movable_Bridge_Experiment_Report_Simplified.docx)
+  and [H=5 report](H5_04m_Placement_Noise_Experiment_Report_Simplified.docx).
+- **Reproduce the historical RL sequence:** [nominal run](#run-the-nominal-04-m-sequence)
+  or [recorded-trial replay](#replay-formal-trials-in-the-viewer).
+
+## Historical RL-based studies
+
+The results below use the earlier pretrained RobotLab locomotion policy.
+They are retained for provenance and reproduction; they are not MPC results.
+
 
 | Study | Scope | Selected finding |
 |---|---|---|
@@ -42,19 +57,11 @@ success rate over all 3,981 trials. See the
 definitions, exclusions, and data provenance. The H=5 campaign uses different
 geometry and is reported separately below.
 
-## Start here
-
-- **Run a demonstration:** [nominal five-placement sequence](#run-the-nominal-04-m-sequence).
-- **Inspect the evidence:** [H=1 final report](H1_Movable_Bridge_Experiment_Report_Simplified.docx)
-  and [H=5 placement-noise report](H5_04m_Placement_Noise_Experiment_Report_Simplified.docx).
-- **Reproduce a recorded outcome:** [viewer replay instructions](#replay-formal-trials-in-the-viewer)
-  and [representative replay commands](H5_04M_VIEWER_REPLAY_COMMANDS.md).
-
-## Five-placement demonstration
+## Historical RL five-placement demonstration
 
 Three movable blocks are reused across five counted task placements.
 
-The current final demonstration uses:
+The frozen August 2026 RL demonstration uses:
 
 - a 15 cm graph-height unit;
 - two `0.4 m x 0.4 m x 0.15 m`, 5 kg stepping blocks;
@@ -82,7 +89,8 @@ storage and pickup events are not counted as task placements.
 
 ## Requirements
 
-The MuJoCo execution path requires Python and these packages:
+The historical RL execution path below requires Python and these packages.
+For the MPC environment, use [the release instructions](mpc_release/README.md).
 
 ```text
 mujoco
@@ -213,38 +221,53 @@ failure cases.
 
 ## Main Files
 
-| File | Purpose |
+| File or directory | Purpose |
 |---|---|
-| `sequence_h5_reviewer_single_carry_04m.py` | Frozen nominal five-placement sequence |
-| `go2_rl_gym/resources/robots/go2/arena_h5_reviewer_15cm_04m.xml` | Final 0.4 m arena |
-| `go2_rl_gym/Go2RLController.py` | TorchScript policy and PD controller |
-| `h5_placement_attribution_04m.py` | One-placement, one-variable experiment runner |
-| `h5_replay_attribution_trial_04m.py` | Exact formal-trial viewer replay |
-| `H5_04m_Placement_Noise_Experiment_Report_Simplified.docx` | Plain-English experiment report |
-| `H1_Movable_Bridge_Experiment_Report_Simplified.docx` | H=1 experiment report |
-| `H1_PHYSICS_VALIDATION.md` | H=1 physical validation and limits |
-| `AGENTS.md` | Detailed development log and experiment decisions |
+| `mpc_release/README.md` | Current MPC setup, examples, and attribution |
+| `mpc_release/run.py` | Single-case H=1 / H=5 MPC entry point |
+| `mpc_release/verify.py` | Frozen runtime and model hash verification |
+| `experiments/mpc_h5_sampling/` | Five-placement MPC execution and evaluation |
+| `experiments/mpc_h1_retest/` | H=1 MPC adaptation and measurement |
+| `experiments/go2_convex_mpc_upstream/` | Vendored upstream MPC source, models, and license |
+| `sequence_h5_reviewer_single_carry_04m.py` | Historical RL nominal five-placement sequence |
+| `go2_rl_gym/resources/robots/go2/arena_h5_reviewer_15cm_04m.xml` | Historical RL 0.4 m arena |
+| `go2_rl_gym/Go2RLController.py` | Historical TorchScript policy and PD controller |
+| `h5_placement_attribution_04m.py` | Historical RL placement-error campaign |
+| `h5_replay_attribution_trial_04m.py` | Historical RL formal-trial replay |
+| `H5_04m_Placement_Noise_Experiment_Report_Simplified.docx` | Historical RL H=5 report |
+| `H1_Movable_Bridge_Experiment_Report_Simplified.docx` | Historical RL H=1 report |
+| `H1_PHYSICS_VALIDATION.md` | Historical RL H=1 validation and limits |
+| `AGENTS.md` | Development log through the August publication snapshot |
 
 The older `sequence.py` and 0.6 m files are retained as historical baselines.
 
 ## Interpretation Limits
 
-- The successful nominal trajectory is a tuned qualitative execution, not a
-  reliability estimate by itself.
-- The 13 noisy cells are separate interventions and must not be pooled into one
-  universal placement-noise success probability.
-- H=1 independently supports a local 15 cm to 30 cm transition with a 0.6 m,
-  5 kg block. It does not establish the reliability of this full 0.4 m H=5
-  route.
-- The carry state is symbolic. The robot does not physically grasp or bear the
-  mass of a carried block.
-- This work evaluates the locomotion execution of a specified placement
-  sequence. It does not, by itself, prove that the five actions were generated
-  online by a planner.
+- The 3,981-trial H=1 study and 395-trial H=5 campaign above are historical
+  RL-based results. They do not establish MPC performance or robustness.
+  The tuned nominal RL trajectory is not a broad reliability estimate.
+- The 13 noisy RL cells are separate interventions and must not be pooled
+  into one universal placement-noise success probability.
+- The historical H=1 result supports a local 15 cm to 30 cm transition
+  with a 0.6 m, 5 kg block. It does not establish reliability of the full
+  0.4 m H=5 route.
+- The MPC release preserves existing controller code and example inputs.
+  Its examples were not selected as successful demonstrations, and the
+  release does not include the full historical MPC trial archives.
+- MPC terrain adaptation uses known simulation geometry and state.
+  These experiments do not validate perception or hardware deployment.
+- Pickup and transport are abstract object transfers. The robot does not
+  physically grasp blocks or bear their mass while carrying them.
+- The execution interfaces follow specified placement sequences. Their
+  availability does not establish online generation of those sequences
+  by a planner.
 
 ## Third-Party Components
 
-The repository includes code and assets derived from the upstream Go2 RL,
-Unitree, MuJoCo Menagerie, and RobotLab projects. Their original licenses and
-notices are retained in the corresponding directories. Model checkpoints may
-have separate upstream terms; review those terms before redistribution.
+The repository includes the MIT-licensed
+[go2-convex-mpc](https://github.com/elijah-waichong-chan/go2-convex-mpc)
+controller and code or assets derived from the Go2 RL, Unitree, MuJoCo
+Menagerie, and RobotLab projects. Original licenses and notices are retained
+in their corresponding directories. See [MPC provenance](mpc_release/README.md#source-and-provenance)
+for the upstream commit and the scope of local adaptations. Model checkpoints
+may have separate upstream terms; review those terms before redistribution.
